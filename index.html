@@ -526,6 +526,51 @@
       fill: none;
       stroke-width: 1.75;
     }
+    .biz-note-row[hidden] { display: none; }
+    .biz-quick-edit {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--hairline);
+      display: grid;
+      gap: 10px;
+    }
+    .biz-quick-edit[hidden] { display: none; }
+    .biz-quick-field {
+      display: grid;
+      gap: 5px;
+    }
+    .biz-quick-field label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .biz-quick-field input,
+    .biz-quick-field textarea {
+      padding-left: 12px;
+      font-size: 0.9rem;
+      background: var(--surface-2);
+      border-color: var(--input-border);
+    }
+    .biz-quick-field textarea {
+      min-height: 62px;
+    }
+    .biz-quick-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .biz-quick-actions .primary-cta {
+      width: auto;
+      flex: 1;
+      padding: 9px 16px;
+      font-size: 0.85rem;
+    }
+    .biz-quick-actions .secondary-btn {
+      padding: 9px 14px;
+      font-size: 0.85rem;
+    }
 
     /* Barra de acciones dentro del bloque superior */
     .action-toolbar {
@@ -918,6 +963,21 @@
     .badge.listo { background: var(--badge-listo-bg); color: var(--badge-listo-text); }
     .badge.entregado { background: var(--badge-entregado-bg); color: var(--badge-entregado-text); }
     .row-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .status-stack { position: relative; display: flex; flex-direction: column; }
+    .order-countdown {
+      position: absolute;
+      top: calc(100% + 2px);
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--muted);
+      font-size: 0.64rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+      line-height: 1.1;
+      opacity: 0.72;
+      pointer-events: none;
+      white-space: nowrap;
+    }
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1180,6 +1240,7 @@
     }
     @media (pointer: coarse) {
       input, textarea, select { font-size: 16px; }
+      .biz-quick-field input, .biz-quick-field textarea { font-size: 16px; }
       .icon-circle-btn { width: 44px; height: 44px; }
       .tool-btn { min-height: 42px; }
       .filter-btn { min-height: 40px; }
@@ -1219,12 +1280,27 @@
           </div>
         </div>
 
-        <div class="biz-note-row">
+        <div class="biz-note-row" id="bizNoteRow">
           <p class="biz-note-text" id="bizNote">Anota horarios, entregas y reglas del día</p>
-          <button class="inline-edit-btn" title="Editar nota del negocio" aria-label="Editar nota del negocio" onclick="setSection('settings')">
-            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <button class="inline-edit-btn" type="button" id="bizQuickEditBtn" title="Editar nombre y descripción del negocio" aria-label="Editar nombre y descripción del negocio" aria-expanded="false" aria-controls="bizQuickEdit" onclick="toggleHeaderEdit()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
         </div>
+
+        <form class="biz-quick-edit" id="bizQuickEdit" aria-label="Edición rápida del negocio" hidden onsubmit="saveHeaderEdit(event)" onkeydown="handleHeaderEditKeydown(event)">
+          <div class="biz-quick-field">
+            <label for="hdrBizName">Nombre del negocio</label>
+            <input id="hdrBizName" placeholder="Nombre del negocio" autocomplete="organization" />
+          </div>
+          <div class="biz-quick-field">
+            <label for="hdrBizNote">Descripción</label>
+            <textarea id="hdrBizNote" rows="2" placeholder="Anota horarios, entregas y reglas del día"></textarea>
+          </div>
+          <div class="biz-quick-actions">
+            <button class="secondary-btn" type="button" onclick="cancelHeaderEdit()">Cancelar</button>
+            <button class="primary-cta" type="submit">Guardar</button>
+          </div>
+        </form>
       </header>
 
       <div class="action-toolbar">
@@ -1444,6 +1520,8 @@
     const STORAGE_KEY = 'pyme_dashboard_mvp_v1';
     const STATUS_FLOW = ['pendiente', 'listo', 'entregado'];
     const STATUS_LABELS = { pendiente: 'Pendiente', listo: 'Listo', entregado: 'Entregado' };
+    const ORDER_REMOVAL_MS = 7000;
+    const orderRemovalTimers = new Map();
     const MAX_FIRED_PER_DAY = 500;
     const WHEEL_ITEM_HEIGHT = 40;
 
@@ -1625,17 +1703,70 @@
     function cycleStatus(id) {
       const order = state.orders.find(o => o.id === id);
       if (!order) return;
+      cancelOrderRemoval(id);
       const idx = STATUS_FLOW.indexOf(order.status);
       order.status = STATUS_FLOW[(idx + 1) % STATUS_FLOW.length];
+      if (order.status === 'listo') startOrderRemoval(id);
       saveState();
       renderOrders();
     }
 
     function removeOrder(id) {
+      cancelOrderRemoval(id);
       state.orders = state.orders.filter(o => o.id !== id);
       saveState();
       renderOrders();
       renderKpis();
+    }
+
+    function orderCountdownText(id) {
+      const timer = orderRemovalTimers.get(id);
+      if (!timer) return '';
+      const seconds = Math.max(1, Math.ceil((timer.deadline - Date.now()) / 1000));
+      return `se elimina en ${seconds}s`;
+    }
+
+    function findOrderCountdown(id) {
+      return Array.from(ordersList.querySelectorAll('.order-countdown'))
+        .find(el => el.dataset.countdownId === id) || null;
+    }
+
+    function updateOrderCountdown(id) {
+      const label = findOrderCountdown(id);
+      if (!label) return;
+      const text = orderCountdownText(id);
+      if (label.textContent !== text) label.textContent = text;
+    }
+
+    function cancelOrderRemoval(id) {
+      const timer = orderRemovalTimers.get(id);
+      if (!timer) return;
+      clearInterval(timer.intervalId);
+      orderRemovalTimers.delete(id);
+    }
+
+    function startOrderRemoval(id) {
+      cancelOrderRemoval(id);
+      const timer = {
+        deadline: Date.now() + ORDER_REMOVAL_MS,
+        intervalId: null
+      };
+      timer.intervalId = setInterval(() => {
+        const remaining = timer.deadline - Date.now();
+        if (remaining <= 0) {
+          const order = state.orders.find(o => o.id === id);
+          cancelOrderRemoval(id);
+          if (order && order.status === 'listo') {
+            removeOrder(id);
+          } else {
+            updateOrderCountdown(id);
+          }
+          return;
+        }
+        updateOrderCountdown(id);
+      }, 250);
+      orderRemovalTimers.set(id, timer);
+      updateOrderCountdown(id);
     }
 
     function addReminder(e) {
@@ -1809,6 +1940,49 @@
       saveState();
       renderHeader();
       renderSettingsInputs();
+    }
+
+    function toggleHeaderEdit() {
+      if (bizQuickEdit.hidden) openHeaderEdit();
+      else cancelHeaderEdit();
+    }
+
+    function openHeaderEdit() {
+      hdrBizName.value = state.settings.bizName;
+      hdrBizNote.value = state.settings.bizNote;
+      bizNoteRow.hidden = true;
+      bizQuickEdit.hidden = false;
+      bizQuickEditBtn.setAttribute('aria-expanded', 'true');
+      hdrBizName.focus();
+    }
+
+    function closeHeaderEdit() {
+      if (bizQuickEdit.hidden) return;
+      bizQuickEdit.hidden = true;
+      bizNoteRow.hidden = false;
+      bizQuickEditBtn.setAttribute('aria-expanded', 'false');
+      bizQuickEditBtn.focus();
+    }
+
+    function cancelHeaderEdit() {
+      closeHeaderEdit();
+    }
+
+    function saveHeaderEdit(e) {
+      e.preventDefault();
+      state.settings.bizName = hdrBizName.value.trim() || 'Mi Negocio';
+      state.settings.bizNote = hdrBizNote.value.trim();
+      saveState();
+      closeHeaderEdit();
+      renderHeader();
+      renderSettingsInputs();
+    }
+
+    function handleHeaderEditKeydown(e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        cancelHeaderEdit();
+      }
     }
 
     function showAlert(msg) {
@@ -2051,6 +2225,10 @@
 
     function renderOrders() {
       const focus = captureListFocus(ordersList);
+      Array.from(orderRemovalTimers.keys()).forEach(id => {
+        const order = state.orders.find(o => o.id === id);
+        if (!order || order.status !== 'listo') cancelOrderRemoval(id);
+      });
       ordersTodayPill.textContent = `(${state.orders.length} ${state.orders.length === 1 ? 'pedido hoy' : 'pedidos hoy'})`;
       const filtered = state.orders.filter(o => {
         if (activeFilter === 'todos') return true;
@@ -2075,9 +2253,12 @@
             <div class="item-meta">Entrega/Hora: ${escapeHtml(o.time)}</div>
           </div>
           <div class="row-actions">
-            <button class="secondary-btn" data-action="cycle-status" data-id="${escapeHtml(o.id)}">
-              <span class="badge ${escapeHtml(o.status)}">${STATUS_LABELS[o.status] || escapeHtml(o.status)}</span>
-            </button>
+            <div class="status-stack">
+              <button class="secondary-btn" data-action="cycle-status" data-id="${escapeHtml(o.id)}">
+                <span class="badge ${escapeHtml(o.status)}">${STATUS_LABELS[o.status] || escapeHtml(o.status)}</span>
+              </button>
+              <span class="order-countdown" data-countdown-id="${escapeHtml(o.id)}" aria-hidden="true">${orderCountdownText(o.id)}</span>
+            </div>
             <button class="secondary-btn" data-action="remove-order" data-id="${escapeHtml(o.id)}">✕</button>
           </div>
         </div>
@@ -2183,6 +2364,8 @@
     function renderSettingsInputs() {
       if (document.activeElement !== setBizName) setBizName.value = state.settings.bizName;
       if (document.activeElement !== setBizNote) setBizNote.value = state.settings.bizNote;
+      if (document.activeElement !== hdrBizName) hdrBizName.value = state.settings.bizName;
+      if (document.activeElement !== hdrBizNote) hdrBizNote.value = state.settings.bizNote;
       if (document.activeElement !== setAlarmSound) {
         setAlarmSound.value = ALARM_SOUNDS[state.settings.alarmSound] ? state.settings.alarmSound : 'clasica';
       }
