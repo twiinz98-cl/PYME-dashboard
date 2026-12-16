@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Negocio — Dashboard</title>
+  <style>
+    :root {
+      --bg-top: #091629;
+      --bg-bottom: #050c17;
+      --surface: rgba(14, 28, 48, 0.92);
+      --surface-2: rgba(9, 19, 34, 0.95);
+      /* Zona marcada en rojo: más clara/azulada para separar bloques */
+      --red-clear-top: #1b365d;
+      --red-clear-mid: #142846;
+      --red-clear-border: rgba(125, 211, 252, 0.28);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-soft: rgba(148, 163, 184, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-bright: #38bdf8;
+      --nav-bg: rgba(7, 16, 31, 0.96);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #0d203b 0%, var(--bg-top) 28%, var(--bg-bottom) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 88px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+    .alert-banner {
+      display: none;
+      background: linear-gradient(90deg, #0284c7, #0369a1);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+    }
+
+    /* Bloque superior (rojo): más claro y separado */
+    .top-block {
+      background: linear-gradient(180deg, var(--red-clear-top) 0%, var(--red-clear-mid) 100%);
+      border: 1px solid var(--red-clear-border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 26px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .biz-header {
+      padding: 2px 2px 6px;
+    }
+    .biz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .biz-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fbbf24 0%, #d97706 100%);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+    .avatar svg {
+      width: 27px;
+      height: 27px;
+      fill: #1e293b;
+    }
+    .biz-name {
+      margin: 0;
+      font-size: 1.22rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      color: #e2e8f0;
+      background: rgba(15, 28, 48, 0.78);
+      border: 1px solid var(--border);
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.65);
+    }
+    .header-quick-icons {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .icon-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(12, 24, 42, 0.78);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: border-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .icon-circle-btn:hover {
+      border-color: rgba(148, 163, 184, 0.45);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .icon-circle-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+    }
+    .biz-note-row {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #e2e8f0;
+      font-size: 0.88rem;
+    }
+    .biz-note-text {
+      margin: 0;
+      line-height: 1.35;
+      color: #f1f5f9;
+    }
+    .inline-edit-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      padding: 4px;
+      display: inline-flex;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .inline-edit-btn:hover { color: #f8fafc; }
+    .inline-edit-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+    }
+
+    /* Barra de acciones dentro del bloque superior */
+    .action-toolbar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .tool-btn {
+      background: rgba(11, 22, 39, 0.82);
+      border: 1px solid var(--border);
+      color: #f1f5f9;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.77rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(20, 38, 64, 0.95);
+    }
+    .tool-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: #cbd5e1;
+      fill: none;
+      stroke-width: 1.7;
+      flex-shrink: 0;
+    }
+
+    /* Sección seleccionada: zona roja esclarecida, pero zonas amarillas monocromáticas */
+    .section-view { display: none; }
+    .section-view.active {
+      display: block;
+      background: linear-gradient(180deg, rgba(27, 54, 93, 0.78) 0%, rgba(16, 32, 56, 0.86) 100%);
+      color: var(--text);
+      border: 1px solid var(--red-clear-border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 26px rgba(2, 6, 23, 0.42);
+    }
+    .section-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+    .count-pill {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      background: rgba(16, 31, 53, 0.9);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    /* Filtros monocromáticos */
+    .filter-bar {
+      display: inline-flex;
+      gap: 2px;
+      padding: 4px;
+      border-radius: 11px;
+      background: rgba(10, 20, 35, 0.9);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+    }
+    .filter-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: rgba(30, 48, 76, 0.95);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Tarjetas y formularios monocromáticos */
+    .card-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 10px 24px rgba(2, 6, 23, 0.35);
+      margin-bottom: 14px;
+    }
+    .field-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .field-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      stroke: #94a3b8;
+      fill: none;
+      stroke-width: 1.7;
+      pointer-events: none;
+    }
+    input, textarea, select {
+      width: 100%;
+      font: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 11px;
+      padding: 11px 12px 11px 39px;
+    }
+    input::placeholder, textarea::placeholder {
+      color: #8fa1b8;
+    }
+    input.no-icon, textarea.no-icon, select.no-icon {
+      padding-left: 12px;
+    }
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.14);
+    }
+    .helper-line {
+      font-size: 0.77rem;
+      color: #94a3b8;
+      margin: -3px 0 12px 2px;
+    }
+    .primary-cta {
+      width: 100%;
+      margin-top: 2px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(180deg, #1ea7f5 0%, #0284c7 100%);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
+    }
+    .primary-cta:hover { filter: brightness(1.06); }
+    .secondary-btn {
+      background: rgba(25, 42, 68, 0.9);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .secondary-btn:hover { border-color: rgba(148, 163, 184, 0.38); }
+
+    /* Estado vacío monocromático */
+    .empty-card {
+      background: rgba(12, 24, 42, 0.85);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 28px 18px;
+      text-align: center;
+    }
+    .empty-card svg {
+      width: 34px;
+      height: 34px;
+      stroke: #64748b;
+      fill: none;
+      stroke-width: 1.6;
+      margin-bottom: 8px;
+    }
+    .empty-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      margin-bottom: 4px;
+    }
+    .empty-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Tarjetas de ítems monocromáticas */
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .item-meta { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+    .badge {
+      font-size: 0.73rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(51, 65, 85, 0.75);
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .badge.pendiente { background: rgba(234, 179, 8, 0.16); color: #fde047; }
+    .badge.listo { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .badge.entregado { background: rgba(71, 85, 105, 0.55); color: #cbd5e1; }
+    .row-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kpi-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi-num { font-size: 1.2rem; font-weight: 700; color: var(--accent-bright); }
+    .kpi-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    /* Zona inferior (marcada en rojo): franja esclarecida + barra de navegación */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 74px;
+      background: linear-gradient(180deg, #162c4d 0%, #0a172b 100%);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--red-clear-border);
+      box-shadow: 0 -10px 26px rgba(2, 6, 23, 0.7);
+      display: flex;
+      justify-content: center;
+      padding: 6px 10px;
+      z-index: 20;
+    }
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 520px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .b-nav-btn {
+      position: relative;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s, border-color 0.16s, transform 0.14s;
+    }
+    .b-nav-btn:hover {
+      color: #e2e8f0;
+      background: rgba(30, 48, 76, 0.55);
+    }
+    .b-nav-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      transition: transform 0.16s;
+    }
+    .b-nav-btn.active {
+      color: #7dd3fc;
+      font-weight: 600;
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.24) 0%, rgba(2, 132, 199, 0.12) 100%);
+      border-color: rgba(56, 189, 248, 0.42);
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.25);
+    }
+    .b-nav-btn.active svg {
+      stroke: #38bdf8;
+      transform: translateY(-1px);
+    }
+    .nav-badge {
+      position: absolute;
+      top: 4px;
+      right: 12px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #38bdf8, #2563eb);
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="alertBanner" class="alert-banner">
+      <span id="alertText"></span>
+      <button class="secondary-btn" onclick="dismissAlert()">Cerrar</button>
+    </div>
+
+    <!-- BLOQUE SUPERIOR (ZONA ROJA) -->
+    <div class="top-block">
+      <header class="biz-header">
+        <div class="biz-top">
+          <div class="biz-identity">
+            <div class="avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+            </div>
+            <div>
+              <h1 class="biz-name" id="bizTitle">Mi Negocio</h1>
+              <div class="status-pill">
+                <span class="status-dot"></span>
+                <span>Operación Diaria · Activa</span>
+              </div>
+            </div>
+          </div>
+          <div class="header-quick-icons">
+            <button class="icon-circle-btn" title="Ir a Recordatorios" aria-label="Recordatorios" onclick="setSection('orders')">
+              <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </button>
+            <button class="icon-circle-btn" title="Ir a Personalizar" aria-label="Personalizar" onclick="setSection('settings')">
+              <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="biz-note-row">
+          <p class="biz-note-text" id="bizNote">Anota horarios, entregas y reglas del día</p>
+          <button class="inline-edit-btn" title="Editar nota del negocio" aria-label="Editar nota del negocio" onclick="setSection('settings')">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="action-toolbar">
+        <button class="tool-btn" onclick="requestNotifPermission()">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Activar notificaciones</span>
+        </button>
+        <button class="tool-btn" onclick="exportData()">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>Exportar JSON</span>
+        </button>
+        <label class="tool-btn" style="cursor:pointer;">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Importar</span>
+          <input type="file" accept=".json" onchange="importData(event)" style="display:none;" />
+        </label>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 1: PEDIDOS -->
+    <div id="sec-dashboard" class="section-view active">
+      <div class="section-top">
+        <h2 class="section-title">Pedidos del día</h2>
+        <span class="count-pill" id="ordersTodayPill">(0 pedidos hoy)</span>
+      </div>
+
+      <div class="filter-bar" role="tablist" aria-label="Filtrar pedidos">
+        <button class="filter-btn active" data-filter="todos" onclick="setFilter('todos')">Todos</button>
+        <button class="filter-btn" data-filter="pendiente" onclick="setFilter('pendiente')">Pendientes</button>
+        <button class="filter-btn" data-filter="listo" onclick="setFilter('listo')">Listos</button>
+        <button class="filter-btn" data-filter="entregado" onclick="setFilter('entregado')">Entregados</button>
+      </div>
+
+      <form class="card-box" onsubmit="addOrder(event)">
+        <div class="field-wrap">
+          <svg class="field-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input id="orderClient" placeholder="Cliente / contacto" required />
+        </div>
+        <div class="helper-line">Registro rápido de clientes o contactos frecuentes</div>
+
+        <div class="field-wrap">
+          <svg class="field-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="orderDetail" placeholder="Qué pidió (Productos / Servicios)" required />
+        </div>
+
+        <div class="field-wrap">
+          <svg class="field-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <input id="orderTime" placeholder="Hora de entrega / Horario" />
+        </div>
+
+        <button class="primary-cta" type="submit">+ Agregar Pedido</button>
+      </form>
+
+      <div id="ordersList" class="list"></div>
+    </div>
+
+    <!-- SECCIÓN 2: RECORDATORIOS -->
+    <div id="sec-orders" class="section-view">
+      <div class="section-top">
+        <h2 class="section-title">Recordatorios con hora</h2>
+        <span class="count-pill" id="remCountPill">(0 recordatorios)</span>
+      </div>
+      <form class="card-box" onsubmit="addReminder(event)">
+        <div class="field-wrap">
+          <input class="no-icon" id="remTime" type="time" required />
+        </div>
+        <div class="field-wrap">
+          <input class="no-icon" id="remText" placeholder="Qué recordar (ej. confirmar entregas)" required />
+        </div>
+        <button class="primary-cta" type="submit">+ Programar recordatorio</button>
+      </form>
+      <div id="remindersList" class="list"></div>
+    </div>
+
+    <!-- SECCIÓN 3: RESPUESTAS -->
+    <div id="sec-messages" class="section-view">
+      <div class="section-top">
+        <h2 class="section-title">Respuestas rápidas</h2>
+        <span class="count-pill" id="tplCountPill">(1 plantilla)</span>
+      </div>
+      <form class="card-box" onsubmit="addTemplate(event)">
+        <div class="field-wrap">
+          <input class="no-icon" id="tplTitle" placeholder="Título (ej. Horarios o precios)" required />
+        </div>
+        <div class="field-wrap">
+          <textarea class="no-icon" id="tplBody" placeholder="Texto listo para copiar y enviar..." required></textarea>
+        </div>
+        <button class="primary-cta" type="submit">+ Guardar respuesta</button>
+      </form>
+      <div id="templatesList" class="list"></div>
+    </div>
+
+    <!-- SECCIÓN 4: PERSONALIZAR -->
+    <div id="sec-settings" class="section-view">
+      <div class="section-top">
+        <h2 class="section-title">Personalizar negocio</h2>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpiOrders">0</div>
+          <div class="kpi-lbl">Pedidos</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpiReminders">0</div>
+          <div class="kpi-lbl">Recordatorios</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpiTemplates">0</div>
+          <div class="kpi-lbl">Respuestas</div>
+        </div>
+      </div>
+      <form class="card-box" onsubmit="saveSettings(event)">
+        <div class="field-wrap">
+          <input class="no-icon" id="setBizName" placeholder="Nombre del negocio" />
+        </div>
+        <div class="field-wrap">
+          <textarea class="no-icon" id="setBizNote" placeholder="Nota o regla operativa del día"></textarea>
+        </div>
+        <button class="primary-cta" type="submit">Guardar datos</button>
+      </form>
+      <div class="card-box">
+        <div class="empty-sub">Estado de notificaciones: <strong id="notifStatus" style="color:#e2e8f0;">sin consultar</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVEGACIÓN INFERIOR (ZONA ROJA) -->
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <div class="bottom-nav-inner">
+      <button class="b-nav-btn active" data-section="dashboard" onclick="setSection('dashboard')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Pedidos</span>
+      </button>
+
+      <button class="b-nav-btn" data-section="orders" onclick="setSection('orders')">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Recordatorios</span>
+        <span class="nav-badge" id="remNavBadge">0</span>
+      </button>
+
+      <button class="b-nav-btn" data-section="messages" onclick="setSection('messages')">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Respuestas</span>
+        <span class="nav-badge" id="tplNavBadge">1</span>
+      </button>
+
+      <button class="b-nav-btn" data-section="settings" onclick="setSection('settings')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Personalizar</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'pyme_dashboard_mvp_v1';
+    const STATUS_FLOW = ['pendiente', 'listo', 'entregado'];
+    const STATUS_LABELS = { pendiente: 'Pendiente', listo: 'Listo', entregado: 'Entregado' };
+    const MAX_FIRED_PER_DAY = 500;
+
+    function generateId() {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+      }
+      if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+        return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+      }
+      return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    function cloneData(value) {
+      if (typeof structuredClone === 'function') {
+        try {
+          return structuredClone(value);
+        } catch {}
+      }
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function localDayKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    const defaultState = {
+      settings: {
+        bizName: 'Mi Negocio',
+        bizNote: 'Anota horarios, entregas y reglas del día'
+      },
+      orders: [],
+      reminders: [],
+      templates: [
+        {
+          id: generateId(),
+          title: 'Confirmación de pedido',
+          body: '¡Hola! Recibimos tu pedido y quedó agendado. Te avisamos cuando esté listo.'
+        }
+      ]
+    };
+
+    let activeSection = 'dashboard';
+    let activeFilter = 'todos';
+    let state = loadState();
+    const firedToday = new Set();
+    let firedDayKey = localDayKey(new Date());
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneData(defaultState);
+        return { ...cloneData(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return cloneData(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        showAlert('No se pudieron guardar los datos en este navegador.');
+      }
+    }
+
+    function setSection(section) {
+      activeSection = section;
+      document.querySelectorAll('.b-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.section === section);
+      });
+      document.querySelectorAll('.section-view').forEach(view => {
+        view.classList.toggle('active', view.id === `sec-${section}`);
+      });
+    }
+
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+      renderOrders();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+    }
+
+    function addOrder(e) {
+      e.preventDefault();
+      state.orders.unshift({
+        id: generateId(),
+        client: orderClient.value.trim(),
+        detail: orderDetail.value.trim(),
+        time: orderTime.value.trim() || 'Por coordinar',
+        status: 'pendiente'
+      });
+      e.target.reset();
+      saveState();
+      renderOrders();
+      renderKpis();
+    }
+
+    function cycleStatus(id) {
+      const order = state.orders.find(o => o.id === id);
+      if (!order) return;
+      const idx = STATUS_FLOW.indexOf(order.status);
+      order.status = STATUS_FLOW[(idx + 1) % STATUS_FLOW.length];
+      saveState();
+      renderOrders();
+    }
+
+    function removeOrder(id) {
+      state.orders = state.orders.filter(o => o.id !== id);
+      saveState();
+      renderOrders();
+      renderKpis();
+    }
+
+    function addReminder(e) {
+      e.preventDefault();
+      state.reminders.push({
+        id: generateId(),
+        time: remTime.value,
+        text: remText.value.trim(),
+        active: true
+      });
+      state.reminders.sort((a, b) => a.time.localeCompare(b.time));
+      e.target.reset();
+      saveState();
+      renderReminders();
+      renderKpis();
+    }
+
+    function toggleReminder(id) {
+      const r = state.reminders.find(item => item.id === id);
+      if (!r) return;
+      r.active = !r.active;
+      saveState();
+      renderReminders();
+    }
+
+    function removeReminder(id) {
+      state.reminders = state.reminders.filter(item => item.id !== id);
+      saveState();
+      renderReminders();
+      renderKpis();
+    }
+
+    function addTemplate(e) {
+      e.preventDefault();
+      state.templates.unshift({
+        id: generateId(),
+        title: tplTitle.value.trim(),
+        body: tplBody.value.trim()
+      });
+      e.target.reset();
+      saveState();
+      renderTemplates();
+      renderKpis();
+    }
+
+    function copyTemplate(id) {
+      const tpl = state.templates.find(t => t.id === id);
+      if (!tpl) return;
+      navigator.clipboard?.writeText(tpl.body);
+      showAlert(`Copiado: "${tpl.title}"`);
+    }
+
+    function removeTemplate(id) {
+      state.templates = state.templates.filter(t => t.id !== id);
+      saveState();
+      renderTemplates();
+      renderKpis();
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      state.settings.bizName = setBizName.value.trim() || 'Mi Negocio';
+      state.settings.bizNote = setBizNote.value.trim();
+      saveState();
+      renderHeader();
+      renderSettingsInputs();
+    }
+
+    function showAlert(msg) {
+      alertText.textContent = msg;
+      alertBanner.style.display = 'flex';
+    }
+
+    function dismissAlert() {
+      alertBanner.style.display = 'none';
+    }
+
+    function requestNotifPermission() {
+      if (!('Notification' in window)) {
+        notifStatus.textContent = 'no soportadas en este navegador';
+        return;
+      }
+      Notification.requestPermission().then(updateNotifStatus);
+    }
+
+    function updateNotifStatus() {
+      if (!('Notification' in window)) {
+        notifStatus.textContent = 'no soportadas';
+        return;
+      }
+      notifStatus.textContent = Notification.permission;
+    }
+
+    function triggerReminder(rem) {
+      showAlert(`Recordatorio (${rem.time}): ${rem.text}`);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(state.settings.bizName, { body: rem.text });
+      }
+    }
+
+    function markFired(key) {
+      firedToday.add(key);
+      while (firedToday.size > MAX_FIRED_PER_DAY) {
+        firedToday.delete(firedToday.values().next().value);
+      }
+    }
+
+    function checkReminders() {
+      const now = new Date();
+      const today = localDayKey(now);
+      if (today !== firedDayKey) {
+        firedDayKey = today;
+        firedToday.clear();
+      }
+
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const currentHHMM = `${hh}:${mm}`;
+
+      for (const rem of state.reminders) {
+        const key = `${rem.id}_${currentHHMM}`;
+        if (rem.active && rem.time === currentHHMM && !firedToday.has(key)) {
+          markFired(key);
+          triggerReminder(rem);
+        }
+      }
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pyme-dashboard-respaldo.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function isValidOrder(o) {
+      return !!o && typeof o === 'object'
+        && typeof o.id === 'string'
+        && typeof o.client === 'string'
+        && typeof o.detail === 'string'
+        && typeof o.time === 'string'
+        && STATUS_FLOW.includes(o.status);
+    }
+
+    function isValidReminder(r) {
+      return !!r && typeof r === 'object'
+        && typeof r.id === 'string'
+        && typeof r.time === 'string'
+        && typeof r.text === 'string'
+        && typeof r.active === 'boolean';
+    }
+
+    function isValidTemplate(t) {
+      return !!t && typeof t === 'object'
+        && typeof t.id === 'string'
+        && typeof t.title === 'string'
+        && typeof t.body === 'string';
+    }
+
+    function validateImportedState(parsed) {
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      const next = cloneData(defaultState);
+      if (parsed.settings !== undefined) {
+        if (!parsed.settings || typeof parsed.settings !== 'object'
+          || typeof parsed.settings.bizName !== 'string'
+          || typeof parsed.settings.bizNote !== 'string') return null;
+        next.settings = parsed.settings;
+      }
+      if (parsed.orders !== undefined) {
+        if (!Array.isArray(parsed.orders) || !parsed.orders.every(isValidOrder)) return null;
+        next.orders = parsed.orders;
+      }
+      if (parsed.reminders !== undefined) {
+        if (!Array.isArray(parsed.reminders) || !parsed.reminders.every(isValidReminder)) return null;
+        next.reminders = parsed.reminders;
+      }
+      if (parsed.templates !== undefined) {
+        if (!Array.isArray(parsed.templates) || !parsed.templates.every(isValidTemplate)) return null;
+        next.templates = parsed.templates;
+      }
+      return next;
+    }
+
+    function importData(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const validated = validateImportedState(parsed);
+          if (!validated) {
+            showAlert('El archivo JSON no es válido o no tiene el formato esperado.');
+            return;
+          }
+          state = validated;
+          saveState();
+          render();
+        } catch {
+          showAlert('El archivo JSON no es válido o no tiene el formato esperado.');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderOrders() {
+      const focus = captureListFocus(ordersList);
+      ordersTodayPill.textContent = `(${state.orders.length} ${state.orders.length === 1 ? 'pedido hoy' : 'pedidos hoy'})`;
+      const filtered = state.orders.filter(o => {
+        if (activeFilter === 'todos') return true;
+        return o.status === activeFilter;
+      });
+
+      if (!filtered.length) {
+        ordersList.innerHTML = `
+          <div class="empty-card">
+            <svg viewBox="0 0 24 24"><path d="M21 8l-2-5H5L3 8"/><path d="M3 8h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z"/><path d="M10 12h4"/></svg>
+            <div class="empty-title">Sin pedidos registrados aún</div>
+            <div class="empty-sub">Comienza agregando un pedido arriba o importa tus datos</div>
+          </div>
+        `;
+        return;
+      }
+
+      ordersList.innerHTML = filtered.map(o => `
+        <div class="item-card">
+          <div>
+            <strong>${escapeHtml(o.client)}</strong> — ${escapeHtml(o.detail)}
+            <div class="item-meta">Entrega/Hora: ${escapeHtml(o.time)}</div>
+          </div>
+          <div class="row-actions">
+            <button class="secondary-btn" data-action="cycle-status" data-id="${escapeHtml(o.id)}">
+              <span class="badge ${escapeHtml(o.status)}">${STATUS_LABELS[o.status] || escapeHtml(o.status)}</span>
+            </button>
+            <button class="secondary-btn" data-action="remove-order" data-id="${escapeHtml(o.id)}">✕</button>
+          </div>
+        </div>
+      `).join('');
+      restoreListFocus(ordersList, focus);
+    }
+
+    function captureListFocus(container) {
+      const active = document.activeElement;
+      if (!active || !container.contains(active) || !active.dataset.action) return null;
+      return { action: active.dataset.action, id: active.dataset.id };
+    }
+
+    function restoreListFocus(container, focus) {
+      if (!focus) return;
+      const match = Array.from(container.querySelectorAll('[data-action]'))
+        .find(el => el.dataset.action === focus.action && el.dataset.id === focus.id);
+      if (match) match.focus();
+    }
+
+    function renderHeader() {
+      bizTitle.textContent = state.settings.bizName;
+      bizNote.textContent = state.settings.bizNote || 'Anota horarios, entregas y reglas del día';
+    }
+
+    function renderSettingsInputs() {
+      if (document.activeElement !== setBizName) setBizName.value = state.settings.bizName;
+      if (document.activeElement !== setBizNote) setBizNote.value = state.settings.bizNote;
+    }
+
+    function renderKpis() {
+      kpiOrders.textContent = state.orders.length;
+      kpiReminders.textContent = state.reminders.length;
+      kpiTemplates.textContent = state.templates.length;
+    }
+
+    function renderReminders() {
+      const focus = captureListFocus(remindersList);
+      remCountPill.textContent = `(${state.reminders.length} ${state.reminders.length === 1 ? 'recordatorio' : 'recordatorios'})`;
+      remNavBadge.textContent = state.reminders.length;
+      remindersList.innerHTML = state.reminders.length ? state.reminders.map(r => `
+        <div class="item-card">
+          <div>
+            <strong>${escapeHtml(r.time)}</strong> — ${escapeHtml(r.text)}
+            <div class="item-meta">${r.active ? 'Activo' : 'Pausado'}</div>
+          </div>
+          <div class="row-actions">
+            <button class="secondary-btn" data-action="toggle-reminder" data-id="${escapeHtml(r.id)}">${r.active ? 'Pausar' : 'Activar'}</button>
+            <button class="secondary-btn" data-action="remove-reminder" data-id="${escapeHtml(r.id)}">✕</button>
+          </div>
+        </div>
+      `).join('') : '<div class="empty-card"><div class="empty-title">Sin recordatorios programados</div><div class="empty-sub">Agrega una hora para recibir avisos.</div></div>';
+      restoreListFocus(remindersList, focus);
+    }
+
+    function renderTemplates() {
+      const focus = captureListFocus(templatesList);
+      tplCountPill.textContent = `(${state.templates.length} ${state.templates.length === 1 ? 'plantilla' : 'plantillas'})`;
+      tplNavBadge.textContent = state.templates.length;
+      templatesList.innerHTML = state.templates.length ? state.templates.map(t => `
+        <div class="item-card">
+          <div>
+            <strong>${escapeHtml(t.title)}</strong>
+            <div class="item-meta">${escapeHtml(t.body)}</div>
+          </div>
+          <div class="row-actions">
+            <button class="secondary-btn" data-action="copy-template" data-id="${escapeHtml(t.id)}">Copiar</button>
+            <button class="secondary-btn" data-action="remove-template" data-id="${escapeHtml(t.id)}">✕</button>
+          </div>
+        </div>
+      `).join('') : '<div class="empty-card"><div class="empty-title">Sin respuestas guardadas</div><div class="empty-sub">Crea textos rápidos para copiar con un toque.</div></div>';
+      restoreListFocus(templatesList, focus);
+    }
+
+    function render() {
+      renderHeader();
+      renderSettingsInputs();
+      renderOrders();
+      renderReminders();
+      renderTemplates();
+      renderKpis();
+      updateNotifStatus();
+      setSection(activeSection);
+    }
+
+    const LIST_ACTIONS = {
+      'cycle-status': cycleStatus,
+      'remove-order': removeOrder,
+      'toggle-reminder': toggleReminder,
+      'remove-reminder': removeReminder,
+      'copy-template': copyTemplate,
+      'remove-template': removeTemplate
+    };
+
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-action][data-id]');
+      if (!trigger) return;
+      const handler = LIST_ACTIONS[trigger.dataset.action];
+      if (handler) handler(trigger.dataset.id);
+    });
+
+    render();
+    setInterval(checkReminders, 15000);
+  </script>
+</body>
+</html>
